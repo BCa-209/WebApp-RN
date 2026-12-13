@@ -1,0 +1,1 @@
+﻿# Proyecto Clasificacion de Residuos
