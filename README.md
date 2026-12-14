@@ -2,10 +2,11 @@
 
 Sistema multiplataforma (**API REST + Web + Android Kotlin**) para clasificar imágenes satelitales RGB en **10 categorías de cobertura terrestre (EuroSAT)** mediante una Red Neuronal Convolucional Residual (`E6_residual_ls_l1`) entrenada desde cero en PyTorch y exportada a **ONNX**.
 
-## Despliegue en producción
+## Despliegue y Descargas
 
 - **Aplicación Web (Vercel):** https://terrapuno-web.vercel.app
 - **API REST (Vercel):** https://terrapuno-api.vercel.app
+- **Aplicación Móvil Android (`TerraPuno.apk` v1.0.0):** [Descargar APK](https://github.com/BCa-209/WebApp-RN/releases/download/v1.0.0/TerraPuno.apk) · [Ver Releases](https://github.com/BCa-209/WebApp-RN/releases/tag/v1.0.0)
 
 ---
 
