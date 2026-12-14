@@ -621,7 +621,7 @@ private fun MoreInfoCard() {
             HorizontalDivider()
 
             Text(
-                text = "Repositorios y documentación",
+                text = "Repositorio",
                 style = MaterialTheme.typography.labelLarge,
                 color = PrimaryTeal,
                 fontWeight = FontWeight.SemiBold
@@ -634,15 +634,6 @@ private fun MoreInfoCard() {
             ClickableLinkText(
                 text = "https://github.com/BCa-209/WebApp-RN",
                 onClick = { uriHandler.openUri("https://github.com/BCa-209/WebApp-RN") }
-            )
-            Text(
-                text = "Documentación API (Swagger):",
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium
-            )
-            ClickableLinkText(
-                text = "https://terrapuno-api.vercel.app/docs",
-                onClick = { uriHandler.openUri("https://terrapuno-api.vercel.app/docs") }
             )
         }
     }
