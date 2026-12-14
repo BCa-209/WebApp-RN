@@ -21,11 +21,10 @@ android {
 
     buildTypes {
         debug {
-            // 10.0.2.2 apunta al localhost de la máquina anfitriona desde el emulador Android
-            buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8000/api/v1/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://terrapuno-api.vercel.app/api/v1/\"")
         }
         release {
-            buildConfigField("String", "API_BASE_URL", "\"https://api.terrapuno.example.com/api/v1/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://terrapuno-api.vercel.app/api/v1/\"")
             optimization {
                 enable = false
             }
