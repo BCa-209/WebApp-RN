@@ -1,0 +1,20 @@
+{
+  "id": "E6_residual_ls_l1",
+  "config": {
+    "tipo": "residual",
+    "filtros": [
+      32,
+      64,
+      128
+    ],
+    "dropout": 0.5,
+    "aumentar": true,
+    "label_smoothing": 0.1,
+    "l1": 1e-05,
+    "descripcion": "E5 + regularización L1 (1e-5)"
+  },
+  "val_f1": 0.9745915563695844,
+  "val_acc": 0.9753086566925049,
+  "split_hash": "4c9389d578",
+  "modo": "COMPLETO"
+}

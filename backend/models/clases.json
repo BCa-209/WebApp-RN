@@ -1,0 +1,26 @@
+{
+  "clases": [
+    "AnnualCrop",
+    "Forest",
+    "HerbaceousVegetation",
+    "Highway",
+    "Industrial",
+    "Pasture",
+    "PermanentCrop",
+    "Residential",
+    "River",
+    "SeaLake"
+  ],
+  "clases_es": [
+    "Cultivo anual",
+    "Bosque",
+    "Vegetación herbácea",
+    "Autopista",
+    "Zona industrial",
+    "Pastizal",
+    "Cultivo permanente",
+    "Zona residencial",
+    "Río",
+    "Mar o lago"
+  ]
+}

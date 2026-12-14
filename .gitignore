@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# Android / Gradle
+mobile/.gradle/
+mobile/app/build/
+mobile/build/
+mobile/local.properties
+mobile/.idea/workspace.xml
+*.apk
+*.aab
+
+# OS / Vercel
+.DS_Store
+.vercel/

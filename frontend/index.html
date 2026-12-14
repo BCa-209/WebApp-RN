@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TerraPuno — Clasificación de Cobertura Terrestre Sentinel-2</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">TP</div>
+        <div>
+          <h1 class="brand-title">TerraPuno</h1>
+          <p class="brand-subtitle">Clasificación de cobertura terrestre en imágenes satelitales RGB</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="healthBadge" class="status-pill status-checking" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="healthText">Verificando API...</span>
+        </div>
+        <button id="modelInfoBtn" type="button" class="btn btn-secondary">
+          Info del modelo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <section class="card upload-card" aria-labelledby="uploadHeading">
+      <div class="card-header">
+        <h2 id="uploadHeading">1. Cargar imagen satelital</h2>
+        <p class="card-desc">
+          Selecciona o arrastra una imagen RGB (PNG, JPEG, WEBP, BMP o TIFF, máx. 10 MB) para clasificar su uso de suelo.
+        </p>
+      </div>
+
+      <div
+        id="dropZone"
+        class="drop-zone"
+        tabindex="0"
+        role="button"
+        aria-label="Área para seleccionar o arrastrar una imagen satelital"
+      >
+        <input
+          id="fileInput"
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff"
+          hidden
+        />
+        <div class="drop-zone-content" id="dropZonePrompt">
+          <div class="upload-icon" aria-hidden="true">🛰️</div>
+          <p class="drop-title">Arrastra una imagen aquí o haz clic para explorar</p>
+          <p class="drop-hint">El backend ajusta automáticamente a 64×64 RGB y normaliza para el modelo ONNX.</p>
+        </div>
+
+        <div class="preview-wrapper hidden" id="previewWrapper">
+          <img id="previewImage" class="preview-image" alt="Vista previa de la imagen satelital seleccionada" />
+          <div class="preview-meta">
+            <span id="fileNameLabel" class="file-name"></span>
+            <span id="fileSizeLabel" class="file-size"></span>
+          </div>
+        </div>
+      </div>
+
+      <div id="errorAlert" class="alert-error hidden" role="alert" aria-live="assertive"></div>
+
+      <div class="actions-row">
+        <button id="classifyBtn" type="button" class="btn btn-primary" disabled>
+          <span id="classifyBtnSpinner" class="spinner hidden" aria-hidden="true"></span>
+          <span id="classifyBtnText">Clasificar imagen</span>
+        </button>
+        <button id="replaceBtn" type="button" class="btn btn-secondary hidden">
+          Reemplazar imagen
+        </button>
+        <button id="clearBtn" type="button" class="btn btn-ghost hidden">
+          Nueva clasificación
+        </button>
+      </div>
+    </section>
+
+    <section class="card results-card" aria-labelledby="resultsHeading">
+      <div class="card-header">
+        <h2 id="resultsHeading">2. Resultado de clasificación</h2>
+        <p class="card-desc">Predicción principal y distribución de probabilidades en las 10 clases EuroSAT.</p>
+      </div>
+
+      <div id="emptyState" class="empty-state">
+        <p>Carga una imagen satelital y presiona <strong>Clasificar imagen</strong> para ver los resultados aquí.</p>
+      </div>
+
+      <div id="resultsContent" class="results-content hidden">
+        <div class="primary-result">
+          <img id="analyzedImage" class="analyzed-thumb" alt="Imagen analizada por el modelo" />
+          <div class="primary-meta">
+            <span class="badge-label">Cobertura predicha</span>
+            <h3 id="predictedClassEs" class="predicted-title">—</h3>
+            <p class="predicted-sub">
+              Etiqueta API: <code id="predictedClassApi">—</code> · Índice <span id="predictedIndex">—</span>
+            </p>
+            <div class="metrics-row">
+              <div class="metric-chip">
+                <span class="metric-label">Confianza</span>
+                <strong id="confidenceValue" class="metric-value">—</strong>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">Tiempo inferencia</span>
+                <strong id="inferenceTimeValue" class="metric-value">—</strong>
+              </div>
+              <div class="metric-chip">
+                <span class="metric-label">Modelo</span>
+                <strong id="modelVersionValue" class="metric-value">—</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="probabilities-section">
+          <h4>Distribución de probabilidades (10 clases)</h4>
+          <ul id="probabilitiesList" class="prob-list" aria-label="Probabilidades por clase"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="modelModal" class="modal" aria-labelledby="modelModalTitle">
+    <div class="modal-header">
+      <h3 id="modelModalTitle">Información del modelo</h3>
+      <button id="closeModalBtn" type="button" class="btn btn-ghost" aria-label="Cerrar ventana">✕</button>
+    </div>
+    <div id="modelModalBody" class="modal-body">
+      <p>Cargando metadatos...</p>
+    </div>
+  </dialog>
+
+  <footer class="footer">
+    <div class="container">
+      <span>TerraPuno · Proyecto Redes Neuronales (Grupo 06) · Inferencia centralizada ONNX Runtime</span>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
