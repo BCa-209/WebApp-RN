@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +30,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -45,11 +49,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.waoos.terrapuno.data.model.EuroSatClassCatalog
+import com.waoos.terrapuno.data.model.EuroSatExamplesCatalog
+import com.waoos.terrapuno.data.model.ExampleImageItem
 import com.waoos.terrapuno.data.model.ModelInfoResponse
 import com.waoos.terrapuno.data.model.PredictionResponse
 import com.waoos.terrapuno.data.repository.SelectedImageMeta
@@ -126,8 +134,10 @@ fun TerraPunoScreen(viewModel: TerraPunoViewModel) {
 
             ImageSelectionCard(
                 selectedImage = state.selectedImage,
+                selectedExampleKey = state.selectedExampleKey,
                 isClassifying = state.isClassifying,
                 onSelectImage = openPicker,
+                onSelectExample = { viewModel.onExampleSelected(it) },
                 onClassify = { viewModel.classifySelectedImage() },
                 onClear = { viewModel.clearSelection() }
             )
@@ -142,6 +152,8 @@ fun TerraPunoScreen(viewModel: TerraPunoViewModel) {
                     selectedImage = state.selectedImage
                 )
             }
+
+            MoreInfoCard()
         }
     }
 
@@ -205,8 +217,10 @@ private fun ServiceStatusBanner(
 @Composable
 private fun ImageSelectionCard(
     selectedImage: SelectedImageMeta?,
+    selectedExampleKey: String?,
     isClassifying: Boolean,
     onSelectImage: () -> Unit,
+    onSelectExample: (ExampleImageItem) -> Unit,
     onClassify: () -> Unit,
     onClear: () -> Unit
 ) {
@@ -283,6 +297,24 @@ private fun ImageSelectionCard(
                             text = formatFileSize(selectedImage.sizeBytes),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = "O prueba con una imagen de referencia (Sentinel-2 Puno):",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Medium
+                )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(EuroSatExamplesCatalog.items, key = { it.classKey }) { example ->
+                        FilterChip(
+                            selected = selectedExampleKey == example.classKey,
+                            enabled = !isClassifying,
+                            onClick = { onSelectExample(example) },
+                            label = { Text("${example.titleEs} · ${example.location}") }
                         )
                     }
                 }
@@ -519,6 +551,112 @@ private fun ModelInfoDialog(
                 Text("Cerrar")
             }
         }
+    )
+}
+
+@Composable
+private fun MoreInfoCard() {
+    val uriHandler = LocalUriHandler.current
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = "Más información",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            Text(
+                text = "Autores",
+                style = MaterialTheme.typography.labelLarge,
+                color = PrimaryTeal,
+                fontWeight = FontWeight.SemiBold
+            )
+
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Brayan Luis Calderon Calderon", fontWeight = FontWeight.Medium)
+                ClickableLinkText(
+                    text = "Correo: brayancalderon.20014@gmail.com",
+                    onClick = { uriHandler.openUri("mailto:brayancalderon.20014@gmail.com") }
+                )
+                ClickableLinkText(
+                    text = "GitHub: https://github.com/BCa-209",
+                    onClick = { uriHandler.openUri("https://github.com/BCa-209") }
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Joel Edwars Mallea Bustinza", fontWeight = FontWeight.Medium)
+                ClickableLinkText(
+                    text = "Correo: joeledwarsmalleabustinza@gmail.com",
+                    onClick = { uriHandler.openUri("mailto:joeledwarsmalleabustinza@gmail.com") }
+                )
+            }
+
+            HorizontalDivider()
+
+            Text(
+                text = "Información institucional",
+                style = MaterialTheme.typography.labelLarge,
+                color = PrimaryTeal,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = "Institución: Universidad Nacional del Altiplano – Puno.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Text(
+                text = "Escuela Profesional: Ingeniería de Sistemas.",
+                style = MaterialTheme.typography.bodySmall
+            )
+
+            HorizontalDivider()
+
+            Text(
+                text = "Repositorios y documentación",
+                style = MaterialTheme.typography.labelLarge,
+                color = PrimaryTeal,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = "Repositorio del proyecto (Web y Mobile):",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium
+            )
+            ClickableLinkText(
+                text = "https://github.com/BCa-209/WebApp-RN",
+                onClick = { uriHandler.openUri("https://github.com/BCa-209/WebApp-RN") }
+            )
+            Text(
+                text = "Documentación API (Swagger):",
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium
+            )
+            ClickableLinkText(
+                text = "https://terrapuno-api.vercel.app/docs",
+                onClick = { uriHandler.openUri("https://terrapuno-api.vercel.app/docs") }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ClickableLinkText(text: String, onClick: () -> Unit) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall.copy(
+            color = PrimaryTeal,
+            textDecoration = TextDecoration.Underline
+        ),
+        modifier = Modifier.clickable(onClick = onClick)
     )
 }
 

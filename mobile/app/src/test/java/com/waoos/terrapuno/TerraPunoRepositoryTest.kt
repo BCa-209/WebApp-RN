@@ -1,6 +1,7 @@
 package com.waoos.terrapuno
 
 import com.waoos.terrapuno.data.model.EuroSatClassCatalog
+import com.waoos.terrapuno.data.model.EuroSatExamplesCatalog
 import com.waoos.terrapuno.data.remote.RetrofitClient
 import com.waoos.terrapuno.data.repository.ApiResult
 import com.waoos.terrapuno.data.repository.TerraPunoRepository
@@ -36,6 +37,24 @@ class TerraPunoRepositoryTest {
         assertEquals(10, EuroSatClassCatalog.spanishNames.size)
         assertEquals("Cultivo anual", EuroSatClassCatalog.toSpanish("AnnualCrop"))
         assertEquals("Mar o lago", EuroSatClassCatalog.toSpanish("SeaLake"))
+    }
+
+    @Test
+    fun examplesCatalogHasSevenSentinelClasses() {
+        assertEquals(7, EuroSatExamplesCatalog.items.size)
+        val keys = EuroSatExamplesCatalog.items.map { it.classKey }.toSet()
+        assertEquals(
+            setOf(
+                "AnnualCrop",
+                "Forest",
+                "HerbaceousVegetation",
+                "Highway",
+                "Residential",
+                "River",
+                "SeaLake"
+            ),
+            keys
+        )
     }
 
     @Test

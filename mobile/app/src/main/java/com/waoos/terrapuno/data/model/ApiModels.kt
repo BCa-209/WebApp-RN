@@ -60,3 +60,25 @@ object EuroSatClassCatalog {
 
     fun toSpanish(apiLabel: String): String = spanishNames[apiLabel] ?: apiLabel
 }
+
+data class ExampleImageItem(
+    val classKey: String,
+    val titleEs: String,
+    val location: String,
+    val filename: String
+) {
+    val assetPath: String get() = "examples/$filename"
+    val previewUri: String get() = "file:///android_asset/examples/$filename"
+}
+
+object EuroSatExamplesCatalog {
+    val items: List<ExampleImageItem> = listOf(
+        ExampleImageItem("AnnualCrop", "Cultivo anual", "Chacras de Caracoto", "AnnualCrop_chacras_caracoto.png"),
+        ExampleImageItem("Forest", "Bosque", "Bosque de Sandia", "Forest_bosque_sandia_1.png"),
+        ExampleImageItem("HerbaceousVegetation", "Vegetación herbácea", "Pampa altoandina", "HerbaceousVegetation_pampa_altoandina_1.png"),
+        ExampleImageItem("Highway", "Autopista", "Carretera Puno–Juliaca", "Highway_carretera_puno_juliaca_1.png"),
+        ExampleImageItem("Residential", "Zona residencial", "Puno Centro", "Residential_puno_centro.png"),
+        ExampleImageItem("River", "Río", "Río Ramis", "River_rio_ramis_1.png"),
+        ExampleImageItem("SeaLake", "Mar o lago", "Lago Titicaca", "SeaLake_lago_titicaca_1.png")
+    )
+}

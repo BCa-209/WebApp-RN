@@ -1,5 +1,6 @@
 import { fetchHealth, fetchModelInfo, predictImage } from "./api.js";
 import { CONFIG } from "./config.js";
+import { EXAMPLE_IMAGES } from "./examples.js";
 import {
   formatBytes,
   renderHealthStatus,
@@ -27,6 +28,8 @@ const dom = {
   classifyBtnText: document.getElementById("classifyBtnText"),
   replaceBtn: document.getElementById("replaceBtn"),
   clearBtn: document.getElementById("clearBtn"),
+  exampleSelect: document.getElementById("exampleSelect"),
+  loadExampleBtn: document.getElementById("loadExampleBtn"),
   emptyState: document.getElementById("emptyState"),
   resultsContent: document.getElementById("resultsContent"),
   analyzedImage: document.getElementById("analyzedImage"),
@@ -55,11 +58,45 @@ function clearError() {
   dom.errorAlert.classList.add("hidden");
 }
 
+function populateExamples() {
+  for (const ex of EXAMPLE_IMAGES) {
+    const opt = document.createElement("option");
+    opt.value = ex.id;
+    opt.textContent = `${ex.label} — ${ex.location}`;
+    dom.exampleSelect.appendChild(opt);
+  }
+}
+
+async function loadExampleById(exampleId) {
+  const example = EXAMPLE_IMAGES.find((item) => item.id === exampleId);
+  if (!example) return;
+  clearError();
+  try {
+    const response = await fetch(example.path);
+    if (!response.ok) {
+      throw new Error("No se pudo cargar la imagen de ejemplo.");
+    }
+    const blob = await response.blob();
+    const file = new File([blob], example.filename, {
+      type: blob.type || "image/png",
+    });
+    handleFileSelection(file);
+  } catch (error) {
+    showError(
+      error instanceof Error
+        ? error.message
+        : "Error al cargar la imagen de ejemplo."
+    );
+  }
+}
+
 function setSubmitting(submitting) {
   state.isSubmitting = submitting;
   dom.classifyBtn.disabled = submitting || !state.selectedFile;
   dom.replaceBtn.disabled = submitting;
   dom.clearBtn.disabled = submitting;
+  dom.loadExampleBtn.disabled = submitting || !dom.exampleSelect.value;
+  dom.exampleSelect.disabled = submitting;
   dom.classifyBtnSpinner.classList.toggle("hidden", !submitting);
   dom.classifyBtnText.textContent = submitting
     ? "Clasificando..."
@@ -117,6 +154,8 @@ function resetAll() {
   }
   state.selectedFile = null;
   dom.fileInput.value = "";
+  dom.exampleSelect.value = "";
+  dom.loadExampleBtn.disabled = true;
   dom.previewImage.removeAttribute("src");
 
   dom.dropZonePrompt.classList.remove("hidden");
@@ -169,6 +208,16 @@ function wireEvents() {
 
   dom.clearBtn.addEventListener("click", () => {
     if (!state.isSubmitting) resetAll();
+  });
+
+  dom.exampleSelect.addEventListener("change", () => {
+    dom.loadExampleBtn.disabled = state.isSubmitting || !dom.exampleSelect.value;
+  });
+
+  dom.loadExampleBtn.addEventListener("click", () => {
+    if (!state.isSubmitting && dom.exampleSelect.value) {
+      loadExampleById(dom.exampleSelect.value);
+    }
   });
 
   dom.fileInput.addEventListener("change", (event) => {
@@ -238,5 +287,6 @@ function wireEvents() {
   });
 }
 
+populateExamples();
 wireEvents();
 checkApiHealth();

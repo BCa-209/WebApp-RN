@@ -68,6 +68,18 @@
 
       <div id="errorAlert" class="alert-error hidden" role="alert" aria-live="assertive"></div>
 
+      <div class="examples-box">
+        <label for="exampleSelect" class="examples-label">O prueba con una imagen de referencia (Sentinel-2 Puno):</label>
+        <div class="examples-row">
+          <select id="exampleSelect" class="examples-select" aria-label="Seleccionar imagen de ejemplo Sentinel-2">
+            <option value="">-- Seleccionar clase de ejemplo --</option>
+          </select>
+          <button id="loadExampleBtn" type="button" class="btn btn-secondary" disabled>
+            Cargar ejemplo
+          </button>
+        </div>
+      </div>
+
       <div class="actions-row">
         <button id="classifyBtn" type="button" class="btn btn-primary" disabled>
           <span id="classifyBtnSpinner" class="spinner hidden" aria-hidden="true"></span>
@@ -136,9 +148,55 @@
     </div>
   </dialog>
 
+  <section class="container more-info-wrapper" aria-labelledby="moreInfoHeading">
+    <div class="card more-info-card">
+      <div class="card-header">
+        <h2 id="moreInfoHeading">Más información</h2>
+        <p class="card-desc">Autores del proyecto, información institucional y enlaces de referencia.</p>
+      </div>
+
+      <div class="more-info-grid">
+        <div class="info-block">
+          <h3>Autores</h3>
+          <ul class="authors-list">
+            <li>
+              <strong>Brayan Luis Calderon Calderon</strong>
+              <span>Correo: <a href="mailto:brayancalderon.20014@gmail.com">brayancalderon.20014@gmail.com</a></span>
+              <span>GitHub: <a href="https://github.com/BCa-209" target="_blank" rel="noopener noreferrer">https://github.com/BCa-209</a></span>
+            </li>
+            <li>
+              <strong>Joel Edwars Mallea Bustinza</strong>
+              <span>Correo: <a href="mailto:joeledwarsmalleabustinza@gmail.com">joeledwarsmalleabustinza@gmail.com</a></span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="info-block">
+          <h3>Información institucional</h3>
+          <p class="info-line"><strong>Institución:</strong> Universidad Nacional del Altiplano – Puno.</p>
+          <p class="info-line"><strong>Escuela Profesional:</strong> Ingeniería de Sistemas.</p>
+
+          <h3 class="mt-block">Repositorios y documentación</h3>
+          <p class="info-line">
+            <strong>Repositorio del proyecto (Web y Mobile):</strong><br />
+            <a href="https://github.com/BCa-209/WebApp-RN" target="_blank" rel="noopener noreferrer">
+              https://github.com/BCa-209/WebApp-RN
+            </a>
+          </p>
+          <p class="info-line">
+            <strong>Documentación API (Swagger):</strong><br />
+            <a href="https://terrapuno-api.vercel.app/docs" target="_blank" rel="noopener noreferrer">
+              https://terrapuno-api.vercel.app/docs
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <footer class="footer">
     <div class="container">
-      <span>TerraPuno · Proyecto Redes Neuronales (Grupo 06) · Inferencia centralizada ONNX Runtime</span>
+      <span>TerraPuno · Universidad Nacional del Altiplano – Puno · Inferencia centralizada ONNX Runtime</span>
     </div>
   </footer>
 

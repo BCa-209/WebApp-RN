@@ -1,10 +1,12 @@
 package com.waoos.terrapuno.data.repository
 
 import android.content.ContentResolver
+import android.content.res.AssetManager
 import android.net.Uri
 import android.provider.OpenableColumns
 import com.google.gson.Gson
 import com.waoos.terrapuno.data.model.ApiErrorResponse
+import com.waoos.terrapuno.data.model.ExampleImageItem
 import com.waoos.terrapuno.data.model.HealthResponse
 import com.waoos.terrapuno.data.model.ModelInfoResponse
 import com.waoos.terrapuno.data.model.PredictionResponse
@@ -23,7 +25,8 @@ data class SelectedImageMeta(
     val uri: Uri,
     val displayName: String,
     val mimeType: String,
-    val sizeBytes: Long
+    val sizeBytes: Long,
+    val assetPath: String? = null
 )
 
 sealed class ApiResult<out T> {
@@ -33,7 +36,8 @@ sealed class ApiResult<out T> {
 
 class TerraPunoRepository(
     private val apiService: TerraPunoApiService,
-    private val contentResolver: ContentResolver? = null
+    private val contentResolver: ContentResolver? = null,
+    private val assetManager: AssetManager? = null
 ) {
     companion object {
         const val MAX_FILE_SIZE_BYTES = 10L * 1024L * 1024L
@@ -106,21 +110,48 @@ class TerraPunoRepository(
         )
     }
 
-    suspend fun predictImage(uri: Uri): ApiResult<PredictionResponse> = withContext(Dispatchers.IO) {
-        val resolver = contentResolver
-            ?: return@withContext ApiResult.Error("ContentResolver no disponible.")
-
-        val metaResult = inspectAndValidateUri(uri)
-        val meta = metaResult.getOrElse { err ->
-            return@withContext ApiResult.Error(err.message ?: "No se pudo validar la imagen.")
+    fun buildExampleSelection(example: ExampleImageItem): Result<SelectedImageMeta> {
+        val assets = assetManager
+            ?: return Result.failure(IllegalStateException("AssetManager no disponible."))
+        return try {
+            val size = assets.open(example.assetPath).use { it.available().toLong() }
+            Result.success(
+                SelectedImageMeta(
+                    uri = Uri.parse(example.previewUri),
+                    displayName = example.filename,
+                    mimeType = "image/png",
+                    sizeBytes = size,
+                    assetPath = example.assetPath
+                )
+            )
+        } catch (_: IOException) {
+            Result.failure(IllegalStateException("No se pudo abrir la imagen de ejemplo."))
         }
+    }
 
-        val bytes = try {
-            resolver.openInputStream(uri)?.use { stream ->
-                stream.readBytes()
-            } ?: return@withContext ApiResult.Error("No se pudo abrir la imagen seleccionada.")
-        } catch (e: IOException) {
-            return@withContext ApiResult.Error("Error al leer la imagen desde el dispositivo.")
+    suspend fun predictImage(selected: SelectedImageMeta): ApiResult<PredictionResponse> = withContext(Dispatchers.IO) {
+        val bytes = if (selected.assetPath != null) {
+            val assets = assetManager
+                ?: return@withContext ApiResult.Error("AssetManager no disponible.")
+            try {
+                assets.open(selected.assetPath).use { it.readBytes() }
+            } catch (_: IOException) {
+                return@withContext ApiResult.Error("No se pudo leer la imagen de ejemplo.")
+            }
+        } else {
+            val resolver = contentResolver
+                ?: return@withContext ApiResult.Error("ContentResolver no disponible.")
+            val metaResult = inspectAndValidateUri(selected.uri)
+            metaResult.getOrElse { err ->
+                return@withContext ApiResult.Error(err.message ?: "No se pudo validar la imagen.")
+            }
+            try {
+                resolver.openInputStream(selected.uri)?.use { stream ->
+                    stream.readBytes()
+                } ?: return@withContext ApiResult.Error("No se pudo abrir la imagen seleccionada.")
+            } catch (_: IOException) {
+                return@withContext ApiResult.Error("Error al leer la imagen desde el dispositivo.")
+            }
         }
 
         if (bytes.isEmpty()) {
@@ -130,8 +161,8 @@ class TerraPunoRepository(
             return@withContext ApiResult.Error("La imagen supera el límite máximo de 10 MB.")
         }
 
-        val requestBody = bytes.toRequestBody(meta.mimeType.toMediaTypeOrNull())
-        val part = MultipartBody.Part.createFormData("file", meta.displayName, requestBody)
+        val requestBody = bytes.toRequestBody(selected.mimeType.toMediaTypeOrNull())
+        val part = MultipartBody.Part.createFormData("file", selected.displayName, requestBody)
 
         executeCall { apiService.predict(part) }
     }

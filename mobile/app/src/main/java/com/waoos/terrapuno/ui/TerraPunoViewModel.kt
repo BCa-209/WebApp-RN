@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.waoos.terrapuno.data.model.ExampleImageItem
 import com.waoos.terrapuno.data.model.ModelInfoResponse
 import com.waoos.terrapuno.data.model.PredictionResponse
 import com.waoos.terrapuno.data.remote.RetrofitClient
@@ -26,6 +27,7 @@ data class TerraPunoUiState(
     val serviceStatus: ServiceStatus = ServiceStatus.CHECKING,
     val serviceMessage: String = "Verificando API...",
     val selectedImage: SelectedImageMeta? = null,
+    val selectedExampleKey: String? = null,
     val isClassifying: Boolean = false,
     val prediction: PredictionResponse? = null,
     val errorMessage: String? = null,
@@ -39,7 +41,8 @@ class TerraPunoViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val repository = TerraPunoRepository(
         apiService = RetrofitClient.createService(),
-        contentResolver = application.contentResolver
+        contentResolver = application.contentResolver,
+        assetManager = application.assets
     )
 
     private val _uiState = MutableStateFlow(TerraPunoUiState())
@@ -83,6 +86,7 @@ class TerraPunoViewModel(application: Application) : AndroidViewModel(applicatio
                 _uiState.update {
                     it.copy(
                         selectedImage = meta,
+                        selectedExampleKey = null,
                         prediction = null,
                         errorMessage = null
                     )
@@ -98,6 +102,30 @@ class TerraPunoViewModel(application: Application) : AndroidViewModel(applicatio
         )
     }
 
+    fun onExampleSelected(example: ExampleImageItem) {
+        if (_uiState.value.isClassifying) return
+        val result = repository.buildExampleSelection(example)
+        result.fold(
+            onSuccess = { meta ->
+                _uiState.update {
+                    it.copy(
+                        selectedImage = meta,
+                        selectedExampleKey = example.classKey,
+                        prediction = null,
+                        errorMessage = null
+                    )
+                }
+            },
+            onFailure = { error ->
+                _uiState.update {
+                    it.copy(
+                        errorMessage = error.message ?: "No se pudo cargar la imagen de ejemplo."
+                    )
+                }
+            }
+        )
+    }
+
     fun classifySelectedImage() {
         val current = _uiState.value
         val selected = current.selectedImage ?: return
@@ -105,7 +133,7 @@ class TerraPunoViewModel(application: Application) : AndroidViewModel(applicatio
 
         _uiState.update { it.copy(isClassifying = true, errorMessage = null) }
         viewModelScope.launch {
-            when (val res = repository.predictImage(selected.uri)) {
+            when (val res = repository.predictImage(selected)) {
                 is ApiResult.Success -> {
                     _uiState.update {
                         it.copy(
@@ -132,6 +160,7 @@ class TerraPunoViewModel(application: Application) : AndroidViewModel(applicatio
         _uiState.update {
             it.copy(
                 selectedImage = null,
+                selectedExampleKey = null,
                 prediction = null,
                 errorMessage = null
             )
